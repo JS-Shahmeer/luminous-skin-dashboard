@@ -22,7 +22,7 @@ PART 1 — BEFORE STARTING
 [YOU] SSH access to the VPS.
 [YOU] A hostname for the app. Until the client's own domain exists, use a
       subdomain of the company domain, the same way the other apps do
-      (e.g. luminous.optimal-itsolutions.com), with a DNS A record pointing to the
+      (e.g. luminous.digitalparadigm.com.au), with a DNS A record pointing to the
       VPS IP. Switch to the client's domain later (Part 9).
 [DEV] On the dev machine, the course files must already be exported to
       storage/vps-export/uploads/ (24 folders, ~126MB). They are keyed to
@@ -63,7 +63,7 @@ Create /var/www/luminous-skin-dashboard/.env (start from .env.example):
 
   DATABASE_URL="<the Hostinger DB connection string — same as PROD_DATABASE_URL in the dev .env>"
   AUTH_SECRET="<new value: openssl rand -base64 32>"
-  NEXT_PUBLIC_APP_URL="https://luminous.optimal-itsolutions.com"
+  NEXT_PUBLIC_APP_URL="https://luminous.digitalparadigm.com.au"
   STORAGE_DIR="./storage"
 
   STRIPE_SECRET_KEY / STRIPE_PUBLISHABLE_KEY / STRIPE_WEBHOOK_SECRET
@@ -112,7 +112,7 @@ PART 7 — RUN WITH PM2 + NGINX + HTTPS
 
      server {
          listen 80;
-         server_name luminous.optimal-itsolutions.com;
+         server_name luminous.digitalparadigm.com.au;
 
          # lesson video/PDF uploads from the admin panel are large
          client_max_body_size 500M;
@@ -136,7 +136,7 @@ PART 7 — RUN WITH PM2 + NGINX + HTTPS
      sudo systemctl reload nginx    # reload, not restart
 
 3. HTTPS (after DNS points at the VPS):
-     sudo certbot --nginx -d luminous.optimal-itsolutions.com
+     sudo certbot --nginx -d luminous.digitalparadigm.com.au
 
 
 PART 8 — BACKUPS
