@@ -22,14 +22,15 @@ export async function saveLessonFile(lessonId: string, file: File): Promise<stri
   const buffer = Buffer.from(await file.arrayBuffer());
   await writeFile(destPath, buffer);
 
-  return path.join(lessonId, safeName);
+  return `${lessonId}/${safeName}`;
 }
 
 function resolveStoredFile(relativePath: string) {
-  const full = path.join(uploadsDir(), relativePath);
+  // Rows written on Windows stored "\" separators, which Linux treats as part of the filename.
+  const full = path.join(uploadsDir(), relativePath.replace(/\\/g, "/"));
   const normalizedRoot = path.resolve(uploadsDir());
   const normalizedFull = path.resolve(full);
-  if (!normalizedFull.startsWith(normalizedRoot)) {
+  if (!normalizedFull.startsWith(normalizedRoot + path.sep)) {
     throw new Error("Invalid file path");
   }
   return normalizedFull;

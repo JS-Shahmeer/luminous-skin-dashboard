@@ -56,3 +56,6 @@ next-env.d.ts
 # copied into prisma/seed-data/assets/intimate-lightening/ above; this is a
 # duplicate copy and should never be committed
 /Intimate lightning course/
+
+# course files re-keyed to the Hostinger DB lesson IDs, for copying to the VPS
+/storage/vps-export/

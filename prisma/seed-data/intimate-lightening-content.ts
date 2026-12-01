@@ -83,7 +83,7 @@ export async function populateIntimateLighteningRealContent(
     await writeFile(path.join(dir, destFilename), await readFile(sourceFile));
     await prisma.lesson.update({
       where: { id: lesson.id },
-      data: { fileUrl: path.join(lesson.id, destFilename) },
+      data: { fileUrl: `${lesson.id}/${destFilename}` },
     });
   }
 
@@ -97,7 +97,7 @@ export async function populateIntimateLighteningRealContent(
     await writeFile(path.join(dir, destFilename), pdfBytes);
     await prisma.lesson.update({
       where: { id: lesson.id },
-      data: { fileUrl: path.join(lesson.id, destFilename) },
+      data: { fileUrl: `${lesson.id}/${destFilename}` },
     });
   }
 }
