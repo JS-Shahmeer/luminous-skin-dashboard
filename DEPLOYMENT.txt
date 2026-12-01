@@ -22,7 +22,7 @@ PART 1 — BEFORE STARTING
 [YOU] SSH access to the VPS.
 [YOU] A hostname for the app. Until the client's own domain exists, use a
       subdomain of the company domain, the same way the other apps do
-      (e.g. luminous.<company-domain>), with a DNS A record pointing to the
+      (e.g. luminous.optimal-itsolutions.com), with a DNS A record pointing to the
       VPS IP. Switch to the client's domain later (Part 9).
 [DEV] On the dev machine, the course files must already be exported to
       storage/vps-export/uploads/ (24 folders, ~126MB). They are keyed to
@@ -39,7 +39,9 @@ PART 2 — CHECK THE SERVER (read-only)
     sudo ss -tlnp | grep LISTEN  # see which ports are taken
     ls /etc/nginx/sites-enabled/ # see how the other apps are configured
 
-Pick a free port for this app — this guide uses 3020; substitute yours.
+This app uses port 3030. Already taken by other apps (Dec 2026): 3004, 3006,
+3015, 3030, 3022, 5000, 5002, 5005, 5010, 5020, 5050, 5055, 5065, 5070.
+Confirm 3030 is still free with the ss command above before starting.
 If Node is older than 20.9, STOP and ask before upgrading — other apps may
 depend on the current version (use nvm for a per-user Node instead).
 For backups (Part 8), the mysql client is needed:  which mysqldump
@@ -61,7 +63,7 @@ Create /var/www/luminous-skin-dashboard/.env (start from .env.example):
 
   DATABASE_URL="<the Hostinger DB connection string — same as PROD_DATABASE_URL in the dev .env>"
   AUTH_SECRET="<new value: openssl rand -base64 32>"
-  NEXT_PUBLIC_APP_URL="https://luminous.<company-domain>"
+  NEXT_PUBLIC_APP_URL="https://luminous.optimal-itsolutions.com"
   STORAGE_DIR="./storage"
 
   STRIPE_SECRET_KEY / STRIPE_PUBLISHABLE_KEY / STRIPE_WEBHOOK_SECRET
@@ -101,22 +103,22 @@ on the VPS.
 PART 7 — RUN WITH PM2 + NGINX + HTTPS
 ---------------------------------------
 1. Start the app on its own port:
-     PORT=3020 pm2 start npm --name luminous-dashboard -- start
+     PORT=3030 pm2 start npm --name luminous-dashboard -- start
      pm2 save
-   Check:  curl -I http://localhost:3020/login   # expect 200
+   Check:  curl -I http://localhost:3030/login   # expect 200
 
 2. Nginx — create /etc/nginx/sites-available/luminous-dashboard, matching
    the style of the other apps' files:
 
      server {
          listen 80;
-         server_name luminous.<company-domain>;
+         server_name luminous.optimal-itsolutions.com;
 
          # lesson video/PDF uploads from the admin panel are large
          client_max_body_size 500M;
 
          location / {
-             proxy_pass http://localhost:3020;
+             proxy_pass http://localhost:3030;
              proxy_http_version 1.1;
              proxy_set_header Upgrade $http_upgrade;
              proxy_set_header Connection 'upgrade';
@@ -134,7 +136,7 @@ PART 7 — RUN WITH PM2 + NGINX + HTTPS
      sudo systemctl reload nginx    # reload, not restart
 
 3. HTTPS (after DNS points at the VPS):
-     sudo certbot --nginx -d luminous.<company-domain>
+     sudo certbot --nginx -d luminous.optimal-itsolutions.com
 
 
 PART 8 — BACKUPS
