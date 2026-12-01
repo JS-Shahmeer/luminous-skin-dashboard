@@ -40,7 +40,7 @@ PART 2 — CHECK THE SERVER (read-only)
     ls /etc/nginx/sites-enabled/ # see how the other apps are configured
 
 This app uses port 3030. Already taken by other apps (Dec 2026): 3004, 3006,
-3015, 3030, 3022, 5000, 5002, 5005, 5010, 5020, 5050, 5055, 5065, 5070.
+3015, 3020, 3022, 5000, 5002, 5005, 5010, 5020, 5050, 5055, 5065, 5070.
 Confirm 3030 is still free with the ss command above before starting.
 If Node is older than 20.9, STOP and ask before upgrading — other apps may
 depend on the current version (use nvm for a per-user Node instead).
