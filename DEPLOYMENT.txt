@@ -107,6 +107,14 @@ PART 7 — RUN WITH PM2 + NGINX + HTTPS
      pm2 save
    Check:  curl -I http://localhost:3030/login   # expect 200
 
+   NO DOMAIN YET? The app can be previewed at http://<VPS-IP>:3030 instead:
+     - set NEXT_PUBLIC_APP_URL="http://<VPS-IP>:3030" in .env before building
+     - open the port:  sudo ufw status  → if active:  sudo ufw allow 3030/tcp
+       (also add TCP 3030 in hPanel > VPS > Firewall if rules exist there)
+     - skip steps 2–3 until the domain is ready; then set the real
+       NEXT_PUBLIC_APP_URL, rebuild, restart, and close the port again:
+       sudo ufw delete allow 3030/tcp
+
 2. Nginx — create /etc/nginx/sites-available/luminous-dashboard, matching
    the style of the other apps' files:
 
