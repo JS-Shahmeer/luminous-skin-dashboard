@@ -50,7 +50,7 @@ If missing:  sudo apt install -y mysql-client   (client only, no server)
 
 PART 3 — GET THE CODE ONTO THE SERVER
 ---------------------------------------
-    cd /var/www
+    cd /root          # where the other apps on this VPS live
     git clone https://github.com/JS-Shahmeer/luminous-skin-dashboard.git
     cd luminous-skin-dashboard
     npm install
@@ -59,7 +59,7 @@ PART 3 — GET THE CODE ONTO THE SERVER
 
 PART 4 — ENVIRONMENT VARIABLES
 --------------------------------
-Create /var/www/luminous-skin-dashboard/.env (start from .env.example):
+Create /root/luminous-skin-dashboard/.env (start from .env.example):
 
   DATABASE_URL="<the Hostinger DB connection string — same as PROD_DATABASE_URL in the dev .env>"
   AUTH_SECRET="<new value: openssl rand -base64 32>"
@@ -91,7 +91,7 @@ PART 6 — COPY THE COURSE FILES (from the dev machine)
 -------------------------------------------------------
 Run on the Windows dev machine, in the project folder:
 
-    scp -r storage/vps-export/uploads/* <user>@<vps-ip>:/var/www/luminous-skin-dashboard/storage/uploads/
+    scp -r storage/vps-export/uploads root@<vps-ip>:/root/luminous-skin-dashboard/storage/
 
 Then on the VPS:  ls storage/uploads | wc -l      # expect 24
 
@@ -155,7 +155,7 @@ In addition, scripts/backup-db.sh dumps it to storage/backups/ daily:
     chmod +x scripts/backup-db.sh
     ./scripts/backup-db.sh          # test once; a .sql.gz should appear
     crontab -e
-      0 2 * * * /var/www/luminous-skin-dashboard/scripts/backup-db.sh >> /var/log/luminous-backup.log 2>&1
+      0 2 * * * /root/luminous-skin-dashboard/scripts/backup-db.sh >> /var/log/luminous-backup.log 2>&1
 
 storage/uploads/ (course videos/PDFs) is not in the database or git — back
 it up separately, e.g. a periodic rsync/download of that folder.
@@ -178,7 +178,7 @@ When Stripe keys exist:
 
 PART 10 — DEPLOYING UPDATES
 -----------------------------
-    cd /var/www/luminous-skin-dashboard
+    cd /root/luminous-skin-dashboard
     git pull
     npm install
     npx prisma migrate deploy
