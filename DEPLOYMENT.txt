@@ -33,7 +33,9 @@ PART 1 — BEFORE STARTING
 
 PART 2 — CHECK THE SERVER (read-only)
 --------------------------------------
-    node -v                      # needs v20.9 or newer (Next.js 16)
+    node -v                      # needs 20.19+, 22.12+, or 24+ (Prisma 7 / Next.js 16)
+    free -h                      # building needs ~1.5GB of free memory
+    df -h /root                  # needs ~2GB of free disk
     pm2 -v                       # should already exist (other apps use it)
     pm2 list                     # see what's running and their names
     sudo ss -tlnp | grep LISTEN  # see which ports are taken
@@ -53,7 +55,7 @@ PART 3 — GET THE CODE ONTO THE SERVER
     cd /root          # where the other apps on this VPS live
     git clone https://github.com/JS-Shahmeer/luminous-skin-dashboard.git
     cd luminous-skin-dashboard
-    npm install
+    npm ci                      # exact versions from package-lock.json
     mkdir -p storage/uploads
 
 
@@ -86,6 +88,27 @@ PART 5 — DATABASE & BUILD
 
 Do NOT run prisma/seed.ts against this database — it wipes everything.
 
+Change the demo admin password (the demo one is visible in the public repo).
+There is no change-password screen yet, so run this from the project folder,
+replacing NEW_PASSWORD (avoid the ' character in it):
+
+    node -e '
+    require("dotenv").config({ quiet: true });
+    const bcrypt = require("bcryptjs");
+    const { PrismaClient } = require("@prisma/client");
+    const { PrismaMariaDb } = require("@prisma/adapter-mariadb");
+    const prisma = new PrismaClient({ adapter: new PrismaMariaDb(process.env.DATABASE_URL) });
+    (async () => {
+      const passwordHash = await bcrypt.hash(process.argv[1], 10);
+      await prisma.user.update({ where: { email: "admin@luminousskn.com" }, data: { passwordHash } });
+      console.log("Admin password changed.");
+      await prisma.$disconnect();
+    })();
+    ' 'NEW_PASSWORD'
+
+The database is shared with the Vercel preview, so the new password applies
+there too.
+
 
 PART 6 — COPY THE COURSE FILES (from the dev machine)
 -------------------------------------------------------
@@ -103,7 +126,7 @@ on the VPS.
 PART 7 — RUN WITH PM2 + NGINX + HTTPS
 ---------------------------------------
 1. Start the app on its own port:
-     PORT=3030 pm2 start npm --name luminous-dashboard -- start
+     pm2 start npm --name luminous-dashboard -- start -- -p 3030
      pm2 save
    Check:  curl -I http://localhost:3030/login   # expect 200
 
@@ -180,7 +203,7 @@ PART 10 — DEPLOYING UPDATES
 -----------------------------
     cd /root/luminous-skin-dashboard
     git pull
-    npm install
+    npm ci
     npx prisma migrate deploy
     npm run build
     pm2 restart luminous-dashboard
