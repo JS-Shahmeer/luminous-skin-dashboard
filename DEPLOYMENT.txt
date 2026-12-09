@@ -55,8 +55,10 @@ PART 3 — GET THE CODE ONTO THE SERVER
     cd /root          # where the other apps on this VPS live
     git clone https://github.com/JS-Shahmeer/luminous-skin-dashboard.git
     cd luminous-skin-dashboard
-    npm ci                      # exact versions from package-lock.json
     mkdir -p storage/uploads
+
+Do not run npm ci yet: its postinstall runs `prisma generate`, which needs
+DATABASE_URL, so .env (Part 4) must exist first.
 
 
 PART 4 — ENVIRONMENT VARIABLES
@@ -83,8 +85,12 @@ any host — tighten it to the VPS IP once deployed).
 
 PART 5 — DATABASE & BUILD
 ---------------------------
+    npm ci                      # exact versions from package-lock.json
     npx prisma migrate deploy   # no-op if already up to date; safe to run
     npm run build               # runs prisma generate, then next build
+
+On Node 20, npm ci warns EBADENGINE for @prisma/streams-local (wants Node
+22). Harmless: it belongs to `prisma dev`, which this project never uses.
 
 Do NOT run prisma/seed.ts against this database — it wipes everything.
 
